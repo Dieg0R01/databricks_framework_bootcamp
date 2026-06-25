@@ -1,0 +1,123 @@
+{
+  "version": "1.0",
+  "dataflows": [
+    {
+      "name": "prueba-acceso",
+      "sources": [
+        {
+          "name": "person_inputs",
+          "path": "input/events/person/*.jsonl",
+          "format": "JSON",
+          "schemaPath": "schemas/person.json"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "validation",
+          "type": "validate_fields",
+          "params": {
+            "input": "person_inputs",
+            "validations": [
+              { "field": "office", "validations": ["notEmpty"] },
+              { "field": "age", "validations": ["notNull"] }
+            ]
+          }
+        },
+        {
+          "name": "ok_with_date",
+          "type": "add_fields",
+          "params": {
+            "input": "validation_ok",
+            "addFields": [{ "name": "dt", "function": "current_timestamp" }]
+          }
+        },
+        {
+          "name": "ko_with_date",
+          "type": "add_fields",
+          "params": {
+            "input": "validation_ko",
+            "addFields": [{ "name": "dt", "function": "current_timestamp" }]
+          }
+        }
+      ],
+      "sinks": [
+        {
+          "name": "raw-ok",
+          "input": "ok_with_date",
+          "paths": ["output/events/person"],
+          "format": "DELTA",
+          "saveMode": "OVERWRITE"
+        },
+        {
+          "name": "raw-ko",
+          "input": "ko_with_date",
+          "paths": ["output/discards/person"],
+          "format": "DELTA",
+          "saveMode": "OVERWRITE"
+        }
+      ]
+    },
+    {
+      "name": "benchmark-person",
+      "sources": [
+        {
+          "name": "benchmark_person_inputs",
+          "path": "input/benchmark/person_50k.jsonl",
+          "format": "JSON",
+          "schemaPath": "schemas/person.json"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "validation",
+          "type": "validate_fields",
+          "params": {
+            "input": "benchmark_person_inputs",
+            "validations": [
+              { "field": "office", "validations": ["notEmpty"] },
+              { "field": "age", "validations": ["notNull"] }
+            ]
+          }
+        },
+        {
+          "name": "ok_with_date",
+          "type": "add_fields",
+          "params": {
+            "input": "validation_ok",
+            "addFields": [{ "name": "dt", "function": "current_timestamp" }]
+          }
+        },
+        {
+          "name": "ko_with_date",
+          "type": "add_fields",
+          "params": {
+            "input": "validation_ko",
+            "addFields": [{ "name": "dt", "function": "current_timestamp" }]
+          }
+        }
+      ],
+      "sinks": [
+        {
+          "name": "raw-ok",
+          "input": "ok_with_date",
+          "paths": ["output/benchmark/events/person"],
+          "format": "DELTA",
+          "saveMode": "OVERWRITE",
+          "writeOptions": { "repartition": 8 }
+        },
+        {
+          "name": "raw-ko",
+          "input": "ko_with_date",
+          "paths": ["output/benchmark/discards/person"],
+          "format": "DELTA",
+          "saveMode": "OVERWRITE",
+          "writeOptions": { "coalesce": 1 }
+        }
+      ],
+      "performance": {
+        "cacheAfterValidation": true,
+        "unpersistAfterSink": true
+      }
+    }
+  ]
+}
