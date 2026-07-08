@@ -1,0 +1,66 @@
+{
+  "dataflows": [
+    {
+      "name": "prueba-acceso",
+
+      "sources": [
+        {
+          "name": "person_inputs",
+          "path": "data/input/sample.jsonl",
+          "format": "JSON"
+        }
+      ],
+
+      "transformations": [
+        {
+          "name": "validation",
+          "type": "validate_fields",
+          "params": {
+            "input": "person_inputs",
+            "validations": [
+              { "field": "office", "rule": "notEmpty" },
+              { "field": "age", "rule": "notNull" }
+            ]
+          }
+        },
+        {
+          "name": "ok_with_date",
+          "type": "add_fields",
+          "params": {
+            "input": "validation_ok",
+            "addFields": [
+              { "name": "dt", "function": "current_timestamp" }
+            ]
+          }
+        },
+        {
+          "name": "ko_with_date",
+          "type": "add_fields",
+          "params": {
+            "input": "validation_ko",
+            "addFields": [
+              { "name": "dt", "function": "current_timestamp" }
+            ]
+          }
+        }
+      ],
+
+      "sinks": [
+        {
+          "name": "raw-ok",
+          "input": "ok_with_date",
+          "path": "dev.prueba_tecnica.person_ok",
+          "format": "DELTA",
+          "mode": "overwrite"
+        },
+        {
+          "name": "raw-ko",
+          "input": "ko_with_date",
+          "path": "dev.prueba_tecnica.person_ko",
+          "format": "DELTA",
+          "mode": "overwrite"
+        }
+      ]
+    }
+  ]
+}

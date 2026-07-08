@@ -1,0 +1,14 @@
+# Ficheros sinteticos generados por Faker (no se versionan)
+data/input/sample_*.jsonl
+
+# Salidas Delta del pipeline
+data/output/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Logs de Spark
+spark.log
+*.log
